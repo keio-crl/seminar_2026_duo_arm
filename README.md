@@ -18,14 +18,18 @@ uv sync
 uv run lerobot-find-port
 uv run lerobot-find-cameras opencv
 
-scripts/1_teleoperate.sh      # 動作確認（初回接続時に OMX の工場出荷キャリブレーションを書き込む）
-scripts/2_record.sh           # 5 fps で収集。カメラ 3 台（俯瞰 top、手先 left_wrist / right_wrist）を 640x480 → 160x120 に縮小
-scripts/3_train.sh            # ACT（chunk_size=10 ≈ 5 fps で 2 秒）
-scripts/4_rollout.sh          # 推論（記録なし）
+scripts/1_teleoperate.sh      # 動作確認。30 Hz で制御（初回接続時に OMX の工場出荷キャリブレーションを書き込む）
+scripts/2_record.sh           # 30 fps で収集（遠隔操作が滑らか）→ <user>/duo_omx_task_30fps
+scripts/2b_subsample.sh       # 6 フレームに 1 つを残して 5 fps のデータセットを作る → <user>/duo_omx_task
+scripts/3_train.sh            # 5 fps のデータセットで ACT を学習（chunk_size=10 ≈ 2 秒）
+scripts/4_rollout.sh          # 推論（記録なし）。方策は 5 Hz、ロボットへの指令は 30 Hz に線形補間
 scripts/4_rollout.sh eval     # 推論しながら評価エピソードを記録
 ```
 
 学習時と推論時の前処理を揃える仕組み:
 - 画像は、収集時と同じ `ROBOT_ARGS`（カメラ名、解像度、`image_downscale`）で robot を作るので、推論時も 160x120 になる。
 - 正規化（state/action）とテンソル変換は、checkpoint に保存された `policy_preprocessor` / `policy_postprocessor` を `lerobot-rollout` が読み込む。
-- `--fps` をデータセットと同じ 5 にするので、ACT の 1 ステップがデータセットの 1 フレームに対応する。
+- `--fps` をデータセットと同じ 5 にするので、ACT の 1 ステップがデータセットの 1 フレームに対応する。ロボットへの指令は `--interpolation_multiplier=6` で 30 Hz に補間する。
+
+制御の周期（`CONTROL_FPS=30`）とデータの周期（`FPS=5`）を分けている理由:
+`lerobot-record` では、データセットの fps がそのまま制御の周期になるため、5 fps で収集すると遠隔操作がガクガクする。そこで 30 fps で収集し、あとから `scripts/subsample_dataset.py` で 5 fps に間引く。この変換だけは公式ツールにないので自作したが、使っているのは LeRobotDataset の公開 API だけである。

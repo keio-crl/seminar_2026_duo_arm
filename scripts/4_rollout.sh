@@ -9,7 +9,8 @@
 #     160x120 frames exactly like the dataset;
 #   - state/action normalization, tensor conversion and device: the policy_preprocessor /
 #     policy_postprocessor saved in the checkpoint, loaded by lerobot-rollout;
-#   - control rate: --fps equals the dataset fps (5 Hz), so one ACT step = one dataset frame.
+#   - rates: --fps equals the dataset fps (5 Hz), so one ACT step = one dataset frame; the robot is
+#     commanded at CONTROL_FPS (30 Hz) by linearly interpolating between policy actions.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source scripts/config.sh
@@ -24,6 +25,7 @@ COMMON=(
   --policy.path="${POLICY_PATH}"
   --device="${DEVICE}"
   --fps="${FPS}"
+  --interpolation_multiplier="${INTERP}"
   --task="${TASK}"
 )
 

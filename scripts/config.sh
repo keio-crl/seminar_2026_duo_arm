@@ -2,10 +2,10 @@
 # Find serial ports with `uv run lerobot-find-port` and cameras with `uv run lerobot-find-cameras opencv`.
 
 # --- Serial ports (macOS: /dev/tty.usbmodem*, Linux: /dev/ttyACM*) ---
-LEADER_LEFT_PORT="/dev/tty.usbmodem_LEADER_LEFT"
-LEADER_RIGHT_PORT="/dev/tty.usbmodem_LEADER_RIGHT"
-FOLLOWER_LEFT_PORT="/dev/tty.usbmodem_FOLLOWER_LEFT"
-FOLLOWER_RIGHT_PORT="/dev/tty.usbmodem_FOLLOWER_RIGHT"
+LEADER_LEFT_PORT="/dev/tty.usbmodem1401"
+LEADER_RIGHT_PORT="/dev/tty.usbmodem1201"
+FOLLOWER_LEFT_PORT="/dev/tty.usbmodem11301"
+FOLLOWER_RIGHT_PORT="/dev/tty.usbmodem11201"
 
 # Calibration files: ~/.cache/huggingface/lerobot/calibration/{robots/omx_follower,teleoperators/omx_leader}/<id>_{left,right}.json
 ROBOT_ID="duo_omx_follower"
@@ -23,13 +23,21 @@ CAM_HEIGHT=480
 CAM_FPS=30
 IMAGE_DOWNSCALE=4
 
-# --- Control / recording rate ---
+# --- Rates ---
+# CONTROL_FPS: rate at which the follower is commanded (teleoperate, record, rollout). High = smooth motion.
+# FPS: dataset / policy rate. Recording runs at CONTROL_FPS, then scripts/subsample_dataset.py keeps every
+#      (CONTROL_FPS / FPS)-th frame. At inference the policy runs at FPS and lerobot-rollout interpolates
+#      its actions up to CONTROL_FPS (--interpolation_multiplier). CONTROL_FPS must be a multiple of FPS.
+CONTROL_FPS=30
 FPS=5
+INTERP=$((CONTROL_FPS / FPS))
+if (( CONTROL_FPS % FPS )); then echo "CONTROL_FPS must be a multiple of FPS" >&2; exit 1; fi
 
 # --- Dataset / policy ---
 HF_USER="${HF_USER:-local}"            # set to your Hugging Face user to push to the Hub
 DATASET_NAME="duo_omx_task"
-DATASET_REPO_ID="${HF_USER}/${DATASET_NAME}"
+RAW_DATASET_REPO_ID="${HF_USER}/${DATASET_NAME}_${CONTROL_FPS}fps"   # recorded by 2_record.sh
+DATASET_REPO_ID="${HF_USER}/${DATASET_NAME}"                         # FPS copy used for training
 TASK="Pick up the object with both arms"
 POLICY_DIR="${POLICY_DIR:-outputs/train/act_${DATASET_NAME}}"
 

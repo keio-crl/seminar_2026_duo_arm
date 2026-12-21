@@ -8,6 +8,6 @@ source scripts/config.sh
 uv run lerobot-teleoperate \
   "${ROBOT_ARGS[@]}" \
   "${TELEOP_ARGS[@]}" \
-  --fps="${FPS}" \
-  --display_data=true \
+  --fps="${CONTROL_FPS}" \
+  --display_data=false \
   "$@"
