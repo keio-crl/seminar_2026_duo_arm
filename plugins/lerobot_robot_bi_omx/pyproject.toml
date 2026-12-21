@@ -1,0 +1,15 @@
+[project]
+# The distribution name must start with `lerobot_robot_` (underscores) and match the import name:
+# lerobot's `register_third_party_plugins()` imports it by this exact name.
+name = "lerobot_robot_bi_omx"
+version = "0.1.0"
+description = "Bimanual ROBOTIS OMX robot/teleoperator plugin for LeRobot"
+requires-python = ">=3.12"
+dependencies = ["lerobot[dynamixel]>=0.7.1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lerobot_robot_bi_omx"]

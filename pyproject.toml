@@ -1,0 +1,13 @@
+[project]
+name = "seminar-2026-duo-arm"
+version = "0.1.0"
+description = "Bimanual OMX teleoperation, data collection, ACT training and inference with LeRobot"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "lerobot[dynamixel,dataset,hardware,viz,training]>=0.7.1",
+    "lerobot_robot_bi_omx",
+]
+
+[tool.uv.sources]
+lerobot_robot_bi_omx = { path = "plugins/lerobot_robot_bi_omx", editable = true }
