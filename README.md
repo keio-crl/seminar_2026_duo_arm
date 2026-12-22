@@ -19,12 +19,26 @@ uv run lerobot-find-port
 uv run lerobot-find-cameras opencv
 
 scripts/1_teleoperate.sh      # 動作確認。30 Hz で制御（初回接続時に OMX の工場出荷キャリブレーションを書き込む）
-scripts/2_record.sh           # 30 fps で収集（遠隔操作が滑らか）→ <user>/duo_omx_task_30fps
-scripts/2b_subsample.sh       # 6 フレームに 1 つを残して 5 fps のデータセットを作る → <user>/duo_omx_task
+scripts/2_record.sh           # 30 fps で収集（遠隔操作が滑らか）→ <user>/<データセット名>_30fps
+scripts/2b_subsample.sh       # 6 フレームに 1 つを残して 5 fps のデータセットを作る → <user>/<データセット名>
 scripts/3_train.sh            # 5 fps のデータセットで ACT を学習（chunk_size=10 ≈ 2 秒）
 scripts/4_rollout.sh          # 推論（記録なし）。方策は 5 Hz、ロボットへの指令は 30 Hz に線形補間
 scripts/4_rollout.sh eval     # 推論しながら評価エピソードを記録
 ```
+
+カメラ構成は 2 種類あり、`CONFIG` で切り替える（共通の設定は `scripts/config.sh`）。
+
+| 設定ファイル | カメラ | データセット・方策の名前 |
+|---|---|---|
+| `scripts/config_top.sh`（既定） | 俯瞰のみ（`top`） | `duo_omx_task_top` |
+| `scripts/config_wrist.sh` | 俯瞰と左右の手先（`top`, `left_wrist`, `right_wrist`） | `duo_omx_task_wrist` |
+
+```bash
+scripts/2_record.sh                                  # 俯瞰のみ
+CONFIG=scripts/config_wrist.sh scripts/2_record.sh   # 手先カメラあり
+```
+
+データセットと方策は、作ったときのカメラ構成でしか使えない。そのため名前を分けてある。収集・変換・学習・推論は、同じ `CONFIG` で通して実行すること。
 
 学習時と推論時の前処理を揃える仕組み:
 - 画像は、収集時と同じ `ROBOT_ARGS`（カメラ名、解像度、`image_downscale`）で robot を作るので、推論時も 160x120 になる。

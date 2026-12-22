@@ -5,7 +5,7 @@
 # Extra args are passed through, e.g. `--resume=true` or `--dataset.push_to_hub=true`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source scripts/config.sh
+source "${CONFIG:-scripts/config_top.sh}"
 
 uv run lerobot-record \
   "${ROBOT_ARGS[@]}" \

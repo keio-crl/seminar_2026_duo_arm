@@ -13,7 +13,7 @@
 #     commanded at CONTROL_FPS (30 Hz) by linearly interpolating between policy actions.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source scripts/config.sh
+source "${CONFIG:-scripts/config_top.sh}"
 
 POLICY_PATH="${POLICY_PATH:-${POLICY_DIR}/checkpoints/last/pretrained_model}"
 DEVICE="${DEVICE:-mps}"

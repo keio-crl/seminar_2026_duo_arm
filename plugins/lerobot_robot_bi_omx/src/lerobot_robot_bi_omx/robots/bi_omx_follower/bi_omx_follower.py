@@ -71,8 +71,12 @@ class BiOmxFollower(BimanualMixin, Robot):
         self.supports_position_hold = (
             self.left_arm.supports_position_hold and self.right_arm.supports_position_hold
         )
-        # For code that expects `robot.cameras`.
-        self.cameras = {**self.left_arm.cameras, **self.right_arm.cameras}
+        # For code that expects `robot.cameras`. Keys match the observation keys, so per-arm cameras with the
+        # same name (e.g. `wrist` on both arms) do not overwrite each other.
+        self.cameras = {
+            **{self._left_key(k): cam for k, cam in self.left_arm.cameras.items()},
+            **{f"right_{k}": cam for k, cam in self.right_arm.cameras.items()},
+        }
 
     def _left_key(self, key: str) -> str:
         return key if key in self._top_level_cam_keys else f"left_{key}"

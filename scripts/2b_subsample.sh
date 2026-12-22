@@ -3,7 +3,7 @@
 # Re-run after recording more episodes: the output dataset is rebuilt from scratch.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source scripts/config.sh
+source "${CONFIG:-scripts/config_top.sh}"
 
 DST_ROOT="${HF_LEROBOT_HOME:-$HOME/.cache/huggingface/lerobot}/${DATASET_REPO_ID}"
 if [[ -e "${DST_ROOT}" ]]; then

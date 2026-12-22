@@ -4,7 +4,7 @@
 # and reloaded automatically by lerobot-rollout.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source scripts/config.sh
+source "${CONFIG:-scripts/config_top.sh}"
 
 # ACT's default chunk_size=100 was meant for 50 Hz (~2 s). At 5 Hz, 100 steps would be 20 s,
 # so use 10 steps (~2 s) by default. Tune CHUNK_SIZE for your task.

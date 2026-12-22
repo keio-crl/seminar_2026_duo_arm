@@ -3,7 +3,7 @@
 # First connection writes the OMX factory calibration automatically.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-source scripts/config.sh
+source "${CONFIG:-scripts/config_top.sh}"
 
 uv run lerobot-teleoperate \
   "${ROBOT_ARGS[@]}" \
