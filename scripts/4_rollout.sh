@@ -2,7 +2,7 @@
 # Run the trained ACT policy on the bimanual OMX follower.
 #
 #   scripts/4_rollout.sh            # autonomous run, no recording (base strategy)
-#   scripts/4_rollout.sh eval       # record evaluation episodes to ${HF_USER}/eval_${DATASET_NAME}
+#   scripts/4_rollout.sh eval       # record evaluation episodes to local/rollout_${DATASET_NAME}_<date-time>
 #
 # Preprocessing that matches training:
 #   - images: the same ROBOT_ARGS (camera name, size, image_downscale) as recording, so the robot returns
@@ -41,7 +41,7 @@ case "${MODE}" in
     uv run lerobot-rollout \
       "${COMMON[@]}" \
       --strategy.type=episodic \
-      --dataset.repo_id="${HF_USER}/eval_${DATASET_NAME}" \
+      --dataset.repo_id="local/rollout_${DATASET_NAME}" \
       --dataset.single_task="${TASK}" \
       --dataset.fps="${FPS}" \
       --dataset.num_episodes=10 \

@@ -1,5 +1,5 @@
 # Settings shared by both camera setups. Do not source this file directly: the scripts source
-# scripts/config_top.sh (default) or scripts/config_wrist.sh, which set USE_WRIST_CAMS, DATASET_NAME
+# scripts/config_top.sh (default) or scripts/config_wrist.sh, which set USE_WRIST_CAMS, CAMERA_SETUP
 # and the camera indices first.
 # Pick one with CONFIG, e.g. `CONFIG=scripts/config_wrist.sh scripts/2_record.sh`.
 # Find serial ports with `uv run lerobot-find-port` and cameras with `uv run lerobot-find-cameras opencv`.
@@ -39,11 +39,18 @@ INTERP=$((CONTROL_FPS / FPS))
 if (( CONTROL_FPS % FPS )); then echo "CONTROL_FPS must be a multiple of FPS" >&2; exit 1; fi
 
 # --- Dataset / policy ---
-HF_USER="${HF_USER:-local}"            # set to your Hugging Face user to push to the Hub
-DATASET_NAME="${DATASET_NAME:-duo_omx_task}"   # set per camera setup, so datasets/policies never mix
-RAW_DATASET_REPO_ID="${HF_USER}/${DATASET_NAME}_${CONTROL_FPS}fps"   # recorded by 2_record.sh
-DATASET_REPO_ID="${HF_USER}/${DATASET_NAME}"                         # FPS copy used for training
-TASK="Pick up the object with both arms"
+# Choose these on the command line, not here: `DATASET=pick_cup TASK="Pick up the cup" scripts/2_record.sh`.
+# Use the same DATASET (and CONFIG) for record, subsample, train and rollout.
+# Everything stays on this machine under LEROBOT_HOME/local/; nothing is pushed to the Hugging Face Hub.
+DATASET="${DATASET:-duo_omx_task}"
+TASK="${TASK:-Pick up the object with both arms}"
+if [[ ! "${DATASET}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+  echo "DATASET must contain only letters, digits, '.', '_' and '-': ${DATASET}" >&2; exit 1
+fi
+LEROBOT_HOME="${HF_LEROBOT_HOME:-${HF_HOME:-$HOME/.cache/huggingface}/lerobot}"
+DATASET_NAME="${DATASET}_${CAMERA_SETUP}"   # per camera setup, so datasets/policies never mix
+RAW_DATASET_REPO_ID="local/${DATASET_NAME}_${CONTROL_FPS}fps"   # recorded by 2_record.sh
+DATASET_REPO_ID="local/${DATASET_NAME}"                         # FPS copy used for training
 POLICY_DIR="${POLICY_DIR:-outputs/train/act_${DATASET_NAME}}"
 
 cam() { echo "{type: opencv, index_or_path: $1, width: ${CAM_WIDTH}, height: ${CAM_HEIGHT}, fps: ${CAM_FPS}}"; }
