@@ -1,5 +1,6 @@
 # Settings shared by both camera setups. Do not source this file directly: the scripts source
-# scripts/config_top.sh (default) or scripts/config_wrist.sh, which set USE_WRIST_CAMS and DATASET_NAME first.
+# scripts/config_top.sh (default) or scripts/config_wrist.sh, which set USE_WRIST_CAMS, DATASET_NAME
+# and the camera indices first.
 # Pick one with CONFIG, e.g. `CONFIG=scripts/config_wrist.sh scripts/2_record.sh`.
 # Find serial ports with `uv run lerobot-find-port` and cameras with `uv run lerobot-find-cameras opencv`.
 
@@ -18,13 +19,10 @@ TELEOP_ID="duo_omx_leader"
 # Observation keys: top (overhead), plus left_wrist / right_wrist when USE_WRIST_CAMS=1.
 # OpenCV on macOS numbers cameras in the order of their unique ID string, NOT the order shown by
 # `ffmpeg -list_devices` / System Information. USB cameras' IDs encode the USB port, so indices stay the same
-# as long as each camera stays in the same port. Check with `uv run lerobot-find-cameras opencv`.
-# Current wiring: 0 = Innomaker @0x01110000 (stalled repeatedly), 1 = Innomaker @0x01120000, 2 = C615,
-# 3 = MacBook built-in camera, 4 = iPhone.
+# only while the same cameras are connected to the same ports: unplugging one renumbers the others.
+# That is why TOP_CAM_INDEX (and LEFT/RIGHT_WRIST_CAM_INDEX) are set per setup in config_top.sh / config_wrist.sh.
+# Check with `uv run lerobot-find-cameras opencv` after changing the wiring.
 USE_WRIST_CAMS="${USE_WRIST_CAMS:-0}"   # set by config_top.sh (0) / config_wrist.sh (1)
-TOP_CAM_INDEX=2          # HD Webcam C615
-LEFT_WRIST_CAM_INDEX=0   # Innomaker; left/right not verified
-RIGHT_WRIST_CAM_INDEX=1  # Innomaker; left/right not verified
 CAM_WIDTH=640
 CAM_HEIGHT=480
 CAM_FPS=30
@@ -50,8 +48,6 @@ POLICY_DIR="${POLICY_DIR:-outputs/train/act_${DATASET_NAME}}"
 
 cam() { echo "{type: opencv, index_or_path: $1, width: ${CAM_WIDTH}, height: ${CAM_HEIGHT}, fps: ${CAM_FPS}}"; }
 TOP_CAMERAS="{ top: $(cam "${TOP_CAM_INDEX}") }"
-LEFT_ARM_CAMERAS="{ wrist: $(cam "${LEFT_WRIST_CAM_INDEX}") }"
-RIGHT_ARM_CAMERAS="{ wrist: $(cam "${RIGHT_WRIST_CAM_INDEX}") }"
 
 # Robot / teleop arguments shared by teleoperate, record and rollout.
 # Recording and inference MUST use the same robot args (camera names, sizes, image_downscale),
@@ -68,6 +64,8 @@ ROBOT_ARGS=(
 )
 
 if [[ "${USE_WRIST_CAMS}" == 1 ]]; then
+  LEFT_ARM_CAMERAS="{ wrist: $(cam "${LEFT_WRIST_CAM_INDEX}") }"
+  RIGHT_ARM_CAMERAS="{ wrist: $(cam "${RIGHT_WRIST_CAM_INDEX}") }"
   ROBOT_ARGS+=(
     --robot.left_arm_config.cameras="${LEFT_ARM_CAMERAS}"
     --robot.right_arm_config.cameras="${RIGHT_ARM_CAMERAS}"

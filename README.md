@@ -14,7 +14,7 @@ ROBOTIS OMX を 2 台ずつ（leader×2 / follower×2）使い、LeRobot 0.7.1 �
 
 ```bash
 uv sync
-# scripts/config.sh のポートとカメラ番号（TOP_CAM_INDEX, LEFT_WRIST_CAM_INDEX, RIGHT_WRIST_CAM_INDEX）を自分の環境に合わせる
+# scripts/config.sh のポートと、使う構成の設定ファイル（config_top.sh / config_wrist.sh）のカメラ番号を自分の環境に合わせる
 uv run lerobot-find-port
 uv run lerobot-find-cameras opencv
 
@@ -37,6 +37,8 @@ scripts/4_rollout.sh eval     # 推論しながら評価エピソードを記録
 scripts/2_record.sh                                  # 俯瞰のみ
 CONFIG=scripts/config_wrist.sh scripts/2_record.sh   # 手先カメラあり
 ```
+
+カメラ番号（`TOP_CAM_INDEX` など）は、設定ファイルごとに定義してある。macOS では接続中のカメラの組み合わせで番号が変わるため、`config_top.sh` は手先カメラを外した状態、`config_wrist.sh` は 3 台とも接続した状態の番号にしてある。配線を変えたら `uv run lerobot-find-cameras opencv` で確認すること。
 
 データセットと方策は、作ったときのカメラ構成でしか使えない。そのため名前を分けてある。収集・変換・学習・推論は、同じ `CONFIG` で通して実行すること。
 
