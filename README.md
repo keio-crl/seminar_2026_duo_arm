@@ -19,16 +19,38 @@ uv run lerobot-find-port
 uv run lerobot-find-cameras opencv
 
 scripts/1_teleoperate.sh      # 動作確認。30 Hz で制御（初回接続時に OMX の工場出荷キャリブレーションを書き込む）
-scripts/2_record.sh           # 30 fps で収集（遠隔操作が滑らか）→ <user>/<データセット名>_30fps
-scripts/2b_subsample.sh       # 6 フレームに 1 つを残して 5 fps のデータセットを作る → <user>/<データセット名>
+scripts/2_record.sh           # 30 fps で収集（遠隔操作が滑らか）→ local/<データセット名>_30fps
+scripts/2b_subsample.sh       # 6 フレームに 1 つを残して 5 fps のデータセットを作る → local/<データセット名>
 scripts/3_train.sh            # 5 fps のデータセットで ACT を学習（chunk_size=10 ≈ 2 秒）
 scripts/4_rollout.sh          # 推論（記録なし）。方策は 5 Hz、ロボットへの指令は 30 Hz に線形補間
 scripts/4_rollout.sh eval     # 推論しながら評価エピソードを記録
 ```
 
+### 収集するデータセットを選ぶ
+
+データセット名などは、設定ファイルを編集せずに環境変数で指定する。
+
+```bash
+DATASET=pick_cup TASK="Pick up the cup" NUM_EPISODES=20 scripts/2_record.sh
+DATASET=pick_cup TASK="Pick up the cup" scripts/2_record.sh --resume=true   # 同じデータセットにエピソードを追加
+DATASET=pick_cup scripts/2b_subsample.sh
+DATASET=pick_cup scripts/3_train.sh
+DATASET=pick_cup scripts/4_rollout.sh
+```
+
+| 環境変数 | 既定値 | 使うスクリプト |
+|---|---|---|
+| `DATASET` | `duo_omx_task` | 収集・変換・学習・推論（同じ値を指定する） |
+| `TASK` | `Pick up the object with both arms` | 収集・推論 |
+| `NUM_EPISODES` / `EPISODE_TIME_S` / `RESET_TIME_S` | 50 / 30 / 10 | 収集 |
+
+名前の末尾にはカメラ構成（`_top` / `_wrist`）が付く。データはすべて `~/.cache/huggingface/lerobot/local/` に保存し、Hugging Face Hub には上げない。同じ名前のデータセットが既にあるときは、`--resume=true` を付けない限り収集を始めない。
+
+### カメラ構成を選ぶ
+
 カメラ構成は 2 種類あり、`CONFIG` で切り替える（共通の設定は `scripts/config.sh`）。
 
-| 設定ファイル | カメラ | データセット・方策の名前 |
+| 設定ファイル | カメラ | 名前（`DATASET` が既定のとき） |
 |---|---|---|
 | `scripts/config_top.sh`（既定） | 俯瞰のみ（`top`） | `duo_omx_task_top` |
 | `scripts/config_wrist.sh` | 俯瞰と左右の手先（`top`, `left_wrist`, `right_wrist`） | `duo_omx_task_wrist` |
